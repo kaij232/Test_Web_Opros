@@ -10,36 +10,32 @@ public class ConnectionController {
 
 private Connection conn = null;
 
-private final String url = "jdbc:postgresql://localhost:5432/testdb";
-private final String user = "postgres";
-private final String password = "admin";
-
-public ConnectionController(){
+    public ConnectionController(){
     try {
+        String url = "jdbc:postgresql://localhost:5432/webTestDB";
+        String user = "postgres";
+        String password = "admin";
         this.conn = DriverManager.getConnection(url, user, password);
     }catch (SQLException e){
         log.error("e: ", e);
     }
 }
+
 public Map<Long, ArrayList<ArrayList<String>>> getData() throws SQLException{
     Map<Long, ArrayList<ArrayList<String>>> data = new HashMap<>();
 
-    String psqlREQ= "SELECT * FROM terehova_results";
+    String psqlREQ= "SELECT * FROM test_results";
 
     Statement st = conn.createStatement();
     ResultSet rs = st.executeQuery(psqlREQ);
 
     while(rs.next()){
         Long id = rs.getLong("t_res_id");
-        String q1 = rs.getString("question_1");
-        ArrayList<String> q1List = new ArrayList<>();
-        q1List.add(q1);
-        ArrayList<String> q2 = new ArrayList<>(Arrays.asList((String[]) rs.getArray("question_2").getArray()));
-        ArrayList<String> q3 = new ArrayList<>(Arrays.asList((String[]) rs.getArray("question_3").getArray()));
-        String q4 = rs.getString("question_4");
-        ArrayList<String> q4List = new ArrayList<>();
-        q4List.add(q4);
-        ArrayList<String> q5 = new ArrayList<>(Arrays.asList((String[]) rs.getArray("question_5").getArray()));
+        ArrayList<String> q1List = getTableColomnSingleDataAsArrayList(rs, "question_1");
+        ArrayList<String> q2 = getTableColomnDataAsArrayList(rs,"question_2");
+        ArrayList<String> q3 = getTableColomnDataAsArrayList(rs,"question_3");
+        ArrayList<String> q4List = getTableColomnSingleDataAsArrayList(rs, "question_4");
+        ArrayList<String> q5 = getTableColomnDataAsArrayList(rs,"question_5");
 
         ArrayList<ArrayList<String>> UserResponse = new ArrayList<>();
         UserResponse.add(q1List);
@@ -53,5 +49,13 @@ public Map<Long, ArrayList<ArrayList<String>>> getData() throws SQLException{
 
     return data;
 }
-
+private ArrayList<String> getTableColomnDataAsArrayList(ResultSet relulsSet, String colomnName) throws SQLException {
+    return new ArrayList<>(Arrays.asList((String[]) relulsSet.getArray(colomnName).getArray()));
+}
+private ArrayList<String> getTableColomnSingleDataAsArrayList(ResultSet resultSet, String ColomnName) throws SQLException {
+    String q1 = resultSet.getString(ColomnName);
+    ArrayList<String> q1List = new ArrayList<>();
+    q1List.add(q1);
+    return q1List;
+}
 }
