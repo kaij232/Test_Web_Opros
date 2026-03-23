@@ -17,6 +17,7 @@ public class BerTestWebApplication {
 		ArrayList<ArrayList<String>> testRes = createTestResult();
 
 //		sendResultTEST(conn, testRes);
+		deleteResTEST(conn, 1774282547819L);
 
 		getDataTEST(conn);
 //		final String url = "jdbc:postgresql://localhost:5432/testdb";

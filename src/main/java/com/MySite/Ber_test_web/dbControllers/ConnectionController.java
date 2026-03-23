@@ -68,38 +68,17 @@ public void sendResult(Long id, ArrayList<ArrayList<String>> data) throws SQLExc
     PreparedStatement PSQLRequest = sendRequestGenerate(id, data);
     PSQLRequest.executeUpdate();
     PSQLRequest.close();
-//    System.out.println(PSQLRequest);
-//    return true;
 }
 
 private PreparedStatement sendRequestGenerate(Long id, ArrayList<ArrayList<String>> data) throws SQLException {
     PreparedStatement PSQLRequest = conn.prepareStatement(("INSERT INTO " + tableName + " VALUES (?,?,?,?,?,?);"));
     PSQLRequest.setLong(1, id);
-    PSQLRequest.setString(2, "1");
-    PSQLRequest.setArray(3, conn.createArrayOf("TEXT", new String[]{"0","2", "test2"}));
-    PSQLRequest.setArray(4, conn.createArrayOf("TEXT", new String[]{"1","3", "test3"}));
-    PSQLRequest.setString(5, "3");
-    PSQLRequest.setArray(6, conn.createArrayOf("TEXT", new String[]{"0","3", "test5"}));
+    PSQLRequest.setString(2, data.getFirst().getFirst());
+    PSQLRequest.setArray(3, conn.createArrayOf("TEXT", data.get(1).toArray()));
+    PSQLRequest.setArray(4, conn.createArrayOf("TEXT", data.get(2).toArray()));
+    PSQLRequest.setString(5, data.get(3).getFirst());
+    PSQLRequest.setArray(6, conn.createArrayOf("TEXT", data.get(4).toArray()));
 
-
-    //    PSQLRequest.append("INSERT INTO ").append(tableName).append(" VALUES (");
-//    PSQLRequest.append(id).append(", ");
-//
-//    for (ArrayList<String> datum : data) {
-//        if (datum.size() == 1) {
-//            PSQLRequest.append("'").append(datum.getFirst()).append("', ");
-//        }
-//        else{
-//            PSQLRequest.append("ARRAY[");
-//            for(String SupResp : datum){
-//                PSQLRequest.append("'").append(SupResp).append("', ");
-//            }
-//            PSQLRequest = deleteLastNElements(2, PSQLRequest);
-//            PSQLRequest.append("], ");
-//        }
-//    }
-//    PSQLRequest = deleteLastNElements(2, PSQLRequest);
-//    PSQLRequest.append(");");
     return PSQLRequest;
 }
 
