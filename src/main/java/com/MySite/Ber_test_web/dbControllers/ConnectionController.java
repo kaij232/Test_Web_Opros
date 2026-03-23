@@ -9,6 +9,7 @@ import java.util.*;
 public class ConnectionController {
 
 private Connection conn = null;
+private String tableName = "test_results";
 
     public ConnectionController(){
     try {
@@ -24,7 +25,7 @@ private Connection conn = null;
 public Map<Long, ArrayList<ArrayList<String>>> getData() throws SQLException{
     Map<Long, ArrayList<ArrayList<String>>> data = new HashMap<>();
 
-    String psqlREQ= "SELECT * FROM test_results";
+    String psqlREQ= "SELECT * FROM " + tableName;
 
     Statement st = conn.createStatement();
     ResultSet rs = st.executeQuery(psqlREQ);
@@ -50,6 +51,11 @@ public Map<Long, ArrayList<ArrayList<String>>> getData() throws SQLException{
     return data;
 }
 
+public void deleteResult(Long id) throws SQLException {
+        String PSQLRequest = "BEGIN;\nDELETE FROM " + tableName + " WHERE t_res_id=" + id.toString() + ";\nCOMMIT;";
+        ResultSet rs = conn.createStatement().executeQuery(PSQLRequest);
+}
+
 public void sendResult(Long id, ArrayList<ArrayList<String>> data) throws SQLException {
 
     String PSQLRequest = sendRequestGenerate(id, data);
@@ -59,7 +65,8 @@ public void sendResult(Long id, ArrayList<ArrayList<String>> data) throws SQLExc
 }
 
 private String sendRequestGenerate(Long id, ArrayList<ArrayList<String>> data){
-    StringBuilder PSQLRequest = new StringBuilder("INSERT INTO test_results VALUES (");
+    StringBuilder PSQLRequest = new StringBuilder();
+    PSQLRequest.append("INSERT INTO ").append(tableName).append(" VALUES (");
     PSQLRequest.append(id).append(", ");
 
     for (ArrayList<String> datum : data) {
