@@ -9,7 +9,7 @@ import java.util.*;
 public class ConnectionController {
 
 private Connection conn = null;
-private String tableName = "test_results";
+private final String tableName = "test_results";
 
     public ConnectionController(){
     try {
@@ -53,13 +53,13 @@ public Map<Long, ArrayList<ArrayList<String>>> getData() throws SQLException{
 
 public void deleteResult(Long id) throws SQLException {
         String PSQLRequest = "BEGIN;\nDELETE FROM " + tableName + " WHERE t_res_id=" + id.toString() + ";\nCOMMIT;";
-        ResultSet rs = conn.createStatement().executeQuery(PSQLRequest);
+        conn.createStatement().executeQuery(PSQLRequest);
 }
 
 public void sendResult(Long id, ArrayList<ArrayList<String>> data) throws SQLException {
 
     String PSQLRequest = sendRequestGenerate(id, data);
-    ResultSet rs = conn.createStatement().executeQuery(PSQLRequest);
+    conn.createStatement().executeQuery(PSQLRequest);
 //    System.out.println(PSQLRequest);
 //    return true;
 }
