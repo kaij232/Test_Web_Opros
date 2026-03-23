@@ -49,6 +49,42 @@ public Map<Long, ArrayList<ArrayList<String>>> getData() throws SQLException{
 
     return data;
 }
+
+public void sendResult(Long id, ArrayList<ArrayList<String>> data) throws SQLException {
+
+    String PSQLRequest = sendRequestGenerate(id, data);
+    ResultSet rs = conn.createStatement().executeQuery(PSQLRequest);
+//    System.out.println(PSQLRequest);
+//    return true;
+}
+
+private String sendRequestGenerate(Long id, ArrayList<ArrayList<String>> data){
+    StringBuilder PSQLRequest = new StringBuilder("INSERT INTO test_results VALUES (");
+    PSQLRequest.append(id).append(", ");
+
+    for (ArrayList<String> datum : data) {
+        if (datum.size() == 1) {
+            PSQLRequest.append("'").append(datum.getFirst()).append("', ");
+        }
+        else{
+            PSQLRequest.append("ARRAY[");
+            for(String SupResp : datum){
+                PSQLRequest.append("'").append(SupResp).append("', ");
+            }
+            PSQLRequest = deleteLastNElements(2, PSQLRequest);
+            PSQLRequest.append("], ");
+        }
+    }
+    PSQLRequest = deleteLastNElements(2, PSQLRequest);
+    PSQLRequest.append(");");
+    return PSQLRequest.toString();
+}
+
+private StringBuilder deleteLastNElements(int n, StringBuilder str){
+        str.delete(str.length()-n, str.length());
+        return str;
+}
+
 private ArrayList<String> getTableColomnDataAsArrayList(ResultSet relulsSet, String colomnName) throws SQLException {
     return new ArrayList<>(Arrays.asList((String[]) relulsSet.getArray(colomnName).getArray()));
 }
