@@ -17,7 +17,7 @@ public class BerTestWebApplication {
 		ArrayList<ArrayList<String>> testRes = createTestResult();
 
 //		sendResultTEST(conn, testRes);
-		deleteResTEST(conn, 1774282547819L);
+//		deleteResTEST(conn, 1774282547819L);
 
 		getDataTEST(conn);
 //		final String url = "jdbc:postgresql://localhost:5432/testdb";
@@ -82,15 +82,15 @@ public class BerTestWebApplication {
 	}
 
 	private static void getDataTEST(ConnectionController conn) throws SQLException {
-		Map<Long, ArrayList<ArrayList<String>>> data = conn.getData();
+		ArrayList<ArrayList<ArrayList<String>>> data = conn.getData();
 		System.out.println(data.toString());
 	}
 
-	private static void sendResultTEST(ConnectionController conn, ArrayList<ArrayList<String>> testRes) throws SQLException {
-		conn.sendResult(new Date().getTime(), testRes);
-	}
+//	private static void sendResultTEST(ConnectionController conn, ArrayList<ArrayList<String>> testRes) throws SQLException {
+//		conn.sendResult(testRes);
+//	}
 
-	private static void deleteResTEST(ConnectionController conn, Long id) throws SQLException{
-		conn.deleteRes(id);
-	}
+//	private static void deleteResTEST(ConnectionController conn, Long id) throws SQLException{
+//		conn.deleteRes(id);
+//	}
 }

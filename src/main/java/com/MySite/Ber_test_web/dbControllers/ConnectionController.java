@@ -8,8 +8,8 @@ import java.util.*;
 @Slf4j
 public class ConnectionController {
 
-private Connection conn = null;
-private final String tableName = "test_results";
+private static Connection conn = null;
+private static final String tableName = "test_results";
 
     public ConnectionController(){
     try {
@@ -22,8 +22,8 @@ private final String tableName = "test_results";
     }
 }
 
-public Map<Long, ArrayList<ArrayList<String>>> getData() throws SQLException{
-    Map<Long, ArrayList<ArrayList<String>>> data = new HashMap<>();
+public ArrayList<ArrayList<ArrayList<String>>> getData() throws SQLException{
+    ArrayList<ArrayList<ArrayList<String>>> data = new ArrayList<ArrayList<ArrayList<String>>>();
 
     String psqlREQ= "SELECT * FROM " + tableName;
 
@@ -31,7 +31,6 @@ public Map<Long, ArrayList<ArrayList<String>>> getData() throws SQLException{
     ResultSet rs = st.executeQuery(psqlREQ);
 
     while(rs.next()){
-        Long id = rs.getLong("t_res_id");
         ArrayList<String> q1List = getTableColomnSingleDataAsArrayList(rs, "question_1");
         ArrayList<String> q2 = getTableColomnDataAsArrayList(rs,"question_2");
         ArrayList<String> q3 = getTableColomnDataAsArrayList(rs,"question_3");
@@ -45,42 +44,62 @@ public Map<Long, ArrayList<ArrayList<String>>> getData() throws SQLException{
         UserResponse.add(q4List);
         UserResponse.add(q5);
 
-        data.put(id, UserResponse);
+        data.add(UserResponse);
     }
 
     return data;
 }
 
-public void deleteRes(Long id) throws SQLException {
-        PreparedStatement PSQLRequest = DeleteRequestGenerate(id);
-        PSQLRequest.executeUpdate();
-        PSQLRequest.close();
-}
+//public void deleteRes(Long id) throws SQLException {
+//        PreparedStatement PSQLRequest = DeleteRequestGenerate(id);
+//        PSQLRequest.executeUpdate();
+//        PSQLRequest.close();
+//}
 
-private PreparedStatement DeleteRequestGenerate(Long id) throws SQLException {
-        PreparedStatement PSQLRequest = conn.prepareStatement("DELETE FROM " + tableName + " WHERE t_res_id = ?");
-        PSQLRequest.setLong(1, id);
-        return PSQLRequest;
-}
+//private PreparedStatement DeleteRequestGenerate(Long id) throws SQLException {
+//        PreparedStatement PSQLRequest = conn.prepareStatement("DELETE FROM " + tableName + " WHERE t_res_id = ?");
+//        PSQLRequest.setLong(1, id);
+//        return PSQLRequest;
+//}
 
-public void sendResult(Long id, ArrayList<ArrayList<String>> data) throws SQLException {
+private static void sendResult_(ArrayList<ArrayList<String>> data) throws SQLException {
 
-    PreparedStatement PSQLRequest = sendRequestGenerate(id, data);
+    PreparedStatement PSQLRequest = sendRequestGenerate(data);
     PSQLRequest.executeUpdate();
     PSQLRequest.close();
 }
 
-private PreparedStatement sendRequestGenerate(Long id, ArrayList<ArrayList<String>> data) throws SQLException {
-    PreparedStatement PSQLRequest = conn.prepareStatement(("INSERT INTO " + tableName + " VALUES (?,?,?,?,?,?);"));
-    PSQLRequest.setLong(1, id);
-    PSQLRequest.setString(2, data.getFirst().getFirst());
-    PSQLRequest.setArray(3, conn.createArrayOf("TEXT", data.get(1).toArray()));
-    PSQLRequest.setArray(4, conn.createArrayOf("TEXT", data.get(2).toArray()));
-    PSQLRequest.setString(5, data.get(3).getFirst());
-    PSQLRequest.setArray(6, conn.createArrayOf("TEXT", data.get(4).toArray()));
+public void sendResult(String q1_, ArrayList<String> q2, ArrayList<String> q3, String q4_, ArrayList<String> q5) throws SQLException {
+        ArrayList<String> q1 = new ArrayList<String>();
+        q1.add(q1_);
+        ArrayList<String> q4 = new ArrayList<String>();
+        q4.add(q4_);
+        ArrayList<ArrayList<String>> q = new ArrayList<ArrayList<String>>();
+        q.add(q1);
+        q.add(q2);
+        q.add(q3);
+        q.add(q4);
+        q.add(q5);
+        sendResult_(q);
+}
+
+private static PreparedStatement sendRequestGenerate(ArrayList<ArrayList<String>> data) throws SQLException {
+    PreparedStatement PSQLRequest = conn.prepareStatement(("INSERT INTO " + tableName + " VALUES (?,?,?,?,?);"));
+    System.out.println(data.getFirst().getFirst());
+    PSQLRequest.setString(1, data.getFirst().getFirst());
+    System.out.println(data.get(1).toString());
+    PSQLRequest.setArray(2, conn.createArrayOf("TEXT", data.get(1).toArray()));
+    System.out.println(data.get(2).toString());
+    PSQLRequest.setArray(3, conn.createArrayOf("TEXT", data.get(2).toArray()));
+    System.out.println(data.get(3).getFirst());
+    PSQLRequest.setString(4, data.get(3).getFirst());
+    System.out.println(data.get(4).toString());
+    PSQLRequest.setArray(5, conn.createArrayOf("TEXT", data.get(4).toArray()));
 
     return PSQLRequest;
 }
+
+
 
 private StringBuilder deleteLastNElements(int n, StringBuilder str){
         str.delete(str.length()-n, str.length());
